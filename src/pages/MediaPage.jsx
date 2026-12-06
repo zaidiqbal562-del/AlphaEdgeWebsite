@@ -1,8 +1,8 @@
 import Layout from '../layout/Layout';
 
 const videos = [
-  { id: 'nFUrWOVkxQU', label: 'Video 01', category: 'Featured Media' },
-  { id: 'ERbHQiMigv0', label: 'Video 02', category: 'Featured Media' },
+  { id: 'IuLub-1mDME', label: 'How Did Randomness Make Markets More Predictable?', category: 'Featured Media' },
+  { id: 'ERbHQiMigv0', label: 'Session on Financial Derivatives ', category: 'Featured Media' },
 ];
 
 function VideoGroup({ duplicate = false }) {
