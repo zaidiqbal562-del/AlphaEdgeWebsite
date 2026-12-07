@@ -22,6 +22,10 @@ const navigation = [
 	{ label: 'Library Resources', href: '/library-resources' },
 ];
 
+/* Shared class strings, all colours come from the --nav-* variables below */
+const text = 'text-[var(--nav-text)]';
+const outlineBtn = `border border-[var(--nav-btn-border)] ${text} transition hover:border-[var(--nav-btn-border-hover)]`;
+
 export default function Navbar() {
 	const location = useLocation();
 	const [theme, setTheme] = useState(() => {
@@ -86,16 +90,38 @@ export default function Navbar() {
 	};
 
 	return (
-		<header className="alphaedge-navbar sticky top-0 z-50 border-b border-[#d1d5db] bg-[#e5e7eb]/95 backdrop-blur-xl">
+		<header className="alphaedge-navbar sticky top-0 z-50 border-b border-[var(--nav-border)] bg-[var(--nav-bg)] backdrop-blur-xl transition-colors duration-300">
 			<style>{`
-        .alphaedge-navbar,
-        .alphaedge-navbar a,
-        .alphaedge-navbar button,
-        .alphaedge-navbar span,
-        .alphaedge-navbar svg {
-          color: #111827 !important;
-        }
-      `}</style>
+  /* Light mode: stronger grey navbar */
+  
+:root,
+:root[data-theme="light"] {
+  --nav-bg: rgba(156, 163, 175, 0.97); /* gray-400 */
+  --nav-border: #6b7280;               /* gray-500 */
+  --nav-text: #111827;
+  --nav-surface: #d1d5db;              /* gray-300 */
+  --nav-hover: #cbd5e1;
+  --nav-active: #d1d5db;               /* neutral grey */
+  --nav-active-mobile: #9ca3af;
+  --nav-btn-bg: #e5e7eb;
+  --nav-btn-border: #6b7280;
+  --nav-btn-border-hover: #374151;
+}
+
+:root[data-theme="dark"] {
+  --nav-bg: rgba(45, 45, 45, 0.97);
+  --nav-border: #525252;
+  --nav-text: #f5f5f5;
+  --nav-surface: #333333;
+  --nav-hover: rgba(255, 255, 255, 0.10);
+  --nav-active: rgba(255, 255, 255, 0.14);
+  --nav-active-mobile: rgba(255, 255, 255, 0.12);
+  --nav-btn-bg: #404040;
+  --nav-btn-border: #666666;
+  --nav-btn-border-hover: #a3a3a3;
+}
+
+`}</style>
 			<div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
 				<Link to="/" className="relative flex h-10 w-28 shrink-0 items-center overflow-visible" aria-label="AlphaEdge home page">
 					<img
@@ -114,20 +140,20 @@ export default function Navbar() {
 								<div key={item.href} className="group relative">
 									<Link
 										to={item.href}
-										className={`flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium text-[#111827] leading-none transition-all duration-200 ${isActive ? 'bg-[#d1fae5]' : 'hover:bg-[#f3f4f6]'}`}
+										className={`flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium leading-none transition-all duration-200 ${text} ${isActive ? 'bg-[var(--nav-active)]' : 'hover:bg-[var(--nav-hover)]'}`}
 									>
 										<span>{item.label}</span>
 										<span className="text-[9px] transition-transform duration-200 group-hover:rotate-180">↓</span>
 									</Link>
 
-									<div className="invisible absolute left-0 top-full z-50 w-44 translate-y-1 rounded-lg border border-[#d1d5db] bg-white py-2 opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+									<div className="invisible absolute left-0 top-full z-50 w-44 translate-y-1 rounded-lg border border-[var(--nav-border)] bg-[var(--nav-surface)] py-2 opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
 										{item.submenu.map((subitem) => {
 											const subActive = location.pathname === subitem.href;
 											return (
 												<Link
 													key={subitem.href}
 													to={subitem.href}
-													className={`block px-4 py-2.5 text-xs font-medium text-[#111827] transition-colors ${subActive ? 'bg-[#d1fae5]' : 'hover:bg-[#f3f4f6]'}`}
+													className={`block px-4 py-2.5 text-xs font-medium transition-colors ${text} ${subActive ? 'bg-[var(--nav-active)]' : 'hover:bg-[var(--nav-hover)]'}`}
 												>
 													{subitem.label}
 												</Link>
@@ -142,7 +168,7 @@ export default function Navbar() {
 							<Link
 								key={item.href}
 								to={item.href}
-								className={`rounded-lg px-2 py-2 text-xs font-medium text-[#111827] leading-none transition-all duration-200 ${isActive ? 'bg-[#d1fae5]' : 'hover:bg-[#f3f4f6]'}`}
+								className={`rounded-lg px-2 py-2 text-xs font-medium leading-none transition-all duration-200 ${text} ${isActive ? 'bg-[var(--nav-active)]' : 'hover:bg-[var(--nav-hover)]'}`}
 							>
 								{item.label}
 							</Link>
@@ -158,12 +184,12 @@ export default function Navbar() {
 									Admin
 								</Link>
 							)}
-							<button type="button" onClick={logout} className="hidden max-w-32 truncate rounded-full border border-[#d1d5db] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#111827] sm:block" title={`${authUser.name} · ${authUser.role} — Sign out`}>
+							<button type="button" onClick={logout} className={`hidden max-w-32 truncate rounded-full px-3 py-2 text-xs font-semibold sm:block ${outlineBtn}`} title={`${authUser.name} · ${authUser.role} — Sign out`}>
 								Sign out
 							</button>
 						</>
 					) : (
-						<Link to="/login" className="hidden rounded-full border border-[#d1d5db] px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#111827] sm:inline-flex">
+						<Link to="/login" className={`hidden rounded-full px-3 py-2 text-xs font-semibold sm:inline-flex ${outlineBtn}`}>
 							Login
 						</Link>
 					)}
@@ -173,7 +199,7 @@ export default function Navbar() {
 						onClick={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
 						aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
 						title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-						className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#d1d5db] bg-white text-[#111827] transition-colors duration-200 hover:border-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111827]"
+						className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--nav-btn-bg)] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nav-btn-border-hover)] ${outlineBtn}`}
 					>
 						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`absolute h-[18px] w-[18px] transition-all duration-300 ease-out ${theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : 'rotate-90 scale-50 opacity-0'}`}>
 							<circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.7" />
@@ -191,7 +217,7 @@ export default function Navbar() {
 					<button
 						type="button"
 						onClick={() => setMobileMenuOpen((value) => !value)}
-						className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#d1d5db] text-[#111827] transition-all duration-200 hover:border-[#111827] xl:hidden"
+						className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-200 xl:hidden ${outlineBtn}`}
 						aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
 						aria-expanded={mobileMenuOpen}
 					>
@@ -204,8 +230,8 @@ export default function Navbar() {
 				</div>
 			</div>
 
-			<div className={`overflow-hidden border-t border-[#d1d5db] transition-all duration-300 xl:hidden ${mobileMenuOpen ? 'max-h-[calc(100vh-65px)] opacity-100' : 'max-h-0 opacity-0'}`}>
-				<div className="max-h-[calc(100vh-65px)] overflow-y-auto bg-white px-4 py-4 sm:px-6">
+			<div className={`overflow-hidden border-t border-[var(--nav-border)] transition-all duration-300 xl:hidden ${mobileMenuOpen ? 'max-h-[calc(100vh-65px)] opacity-100' : 'max-h-0 opacity-0'}`}>
+				<div className="max-h-[calc(100vh-65px)] overflow-y-auto bg-[var(--nav-surface)] px-4 py-4 sm:px-6">
 					<nav className="flex flex-col gap-1" aria-label="Mobile navigation">
 						{navigation.map((item) => {
 							const isActive = location.pathname === item.href;
@@ -214,19 +240,19 @@ export default function Navbar() {
 								return (
 									<div key={item.href}>
 										<div className="flex items-center">
-											<Link to={item.href} className={`flex flex-1 items-center rounded-xl px-4 py-3.5 text-sm font-medium text-[#111827] transition-all duration-200 ${isActive ? 'bg-[#e5e7eb]' : 'hover:bg-[#f3f4f6]'}`}>
+											<Link to={item.href} className={`flex flex-1 items-center rounded-xl px-4 py-3.5 text-sm font-medium transition-all duration-200 ${text} ${isActive ? 'bg-[var(--nav-active-mobile)]' : 'hover:bg-[var(--nav-hover)]'}`}>
 												{item.label}
 											</Link>
-											<button type="button" onClick={() => setMobileProgrammesOpen((value) => !value)} className={`ml-1 flex h-12 w-12 items-center justify-center rounded-xl text-sm text-[#111827] transition-all duration-200 ${isActive ? 'bg-[#e5e7eb]' : 'hover:bg-[#f3f4f6]'}`} aria-label="Toggle programmes submenu" aria-expanded={mobileProgrammesOpen}>
+											<button type="button" onClick={() => setMobileProgrammesOpen((value) => !value)} className={`ml-1 flex h-12 w-12 items-center justify-center rounded-xl text-sm transition-all duration-200 ${text} ${isActive ? 'bg-[var(--nav-active-mobile)]' : 'hover:bg-[var(--nav-hover)]'}`} aria-label="Toggle programmes submenu" aria-expanded={mobileProgrammesOpen}>
 												<span className={`text-xs transition-transform duration-200 ${mobileProgrammesOpen ? 'rotate-90' : ''}`}>→</span>
 											</button>
 										</div>
 										<div className={`overflow-hidden transition-all duration-300 ${mobileProgrammesOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
-											<div className="ml-4 border-l border-[#d1d5db] pl-2 pt-1">
+											<div className="ml-4 border-l border-[var(--nav-border)] pl-2 pt-1">
 												{item.submenu.map((subitem) => {
 													const subActive = location.pathname === subitem.href;
 													return (
-														<Link key={subitem.href} to={subitem.href} className={`flex items-center rounded-lg px-4 py-2.5 text-sm font-medium text-[#111827] transition-all ${subActive ? 'bg-[#e5e7eb]' : 'hover:bg-[#f3f4f6]'}`}>
+														<Link key={subitem.href} to={subitem.href} className={`flex items-center rounded-lg px-4 py-2.5 text-sm font-medium transition-all ${text} ${subActive ? 'bg-[var(--nav-active-mobile)]' : 'hover:bg-[var(--nav-hover)]'}`}>
 															{subitem.label}
 														</Link>
 													);
@@ -238,7 +264,7 @@ export default function Navbar() {
 							}
 
 							return (
-								<Link key={item.href} to={item.href} className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium text-[#111827] transition-all duration-200 ${isActive ? 'bg-[#e5e7eb]' : 'hover:bg-[#f3f4f6]'}`}>
+								<Link key={item.href} to={item.href} className={`flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium transition-all duration-200 ${text} ${isActive ? 'bg-[var(--nav-active-mobile)]' : 'hover:bg-[var(--nav-hover)]'}`}>
 									<span>{item.label}</span>
 									<span className={`text-xs transition-transform duration-200 ${isActive ? 'translate-x-0.5' : ''}`}>→</span>
 								</Link>
@@ -249,16 +275,16 @@ export default function Navbar() {
 					{authUser ? (
 						<>
 							{authUser.role === 'admin' && (
-								<Link to="/admin" className="mt-4 flex w-full items-center justify-center rounded-full border border-[#d1d5db] bg-[#f3f4f6] px-6 py-3.5 text-sm font-semibold text-[#111827]">
+								<Link to="/admin" className={`mt-4 flex w-full items-center justify-center rounded-full bg-[var(--nav-hover)] px-6 py-3.5 text-sm font-semibold ${outlineBtn}`}>
 									Admin Dashboard
 								</Link>
 							)}
-							<button type="button" onClick={logout} className="mt-3 flex w-full items-center justify-center rounded-full border border-[#d1d5db] px-6 py-3.5 text-sm font-semibold text-[#111827]">
+							<button type="button" onClick={logout} className={`mt-3 flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold ${outlineBtn}`}>
 								Sign out · {authUser.name}
 							</button>
 						</>
 					) : (
-						<Link to="/login" className="mt-4 flex w-full items-center justify-center rounded-full border border-[#d1d5db] px-6 py-3.5 text-sm font-semibold text-[#111827]">
+						<Link to="/login" className={`mt-4 flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold ${outlineBtn}`}>
 							Login / Sign up
 						</Link>
 					)}
