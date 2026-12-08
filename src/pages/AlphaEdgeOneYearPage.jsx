@@ -40,6 +40,7 @@ export default function AlphaEdgeOneYearPage() {
     <>
       <Helmet>
         <title>AlphaEdge Master Programme in AI/ML for Trading and Investment Brochure</title>
+        <link rel="canonical" href="https://alphaedge.net.in/alphaedge-1Year" />
         <meta
           name="description"
           content="AlphaEdge Master Programme in AI/ML for Trading and Investment — a 52-week programme covering applied AI, machine learning and quantitative finance."

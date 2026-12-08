@@ -43,7 +43,7 @@ export default function Layout({ title, description, keywords, children }) {
 
         <meta name="theme-color" content="#020817" />
 
-        <link rel="canonical" href="https://alphaedge.in" />
+        <link rel="canonical" href={`https://alphaedge.net.in${location.pathname}`} />
 
         <script type="application/ld+json">
           {JSON.stringify({
@@ -52,12 +52,12 @@ export default function Layout({ title, description, keywords, children }) {
             name: 'AlphaEdge',
             description:
               'Premium research-led institute for quantitative finance, algorithmic trading and applied AI',
-            url: 'https://alphaedge.in',
+            url: 'https://alphaedge.net.in',
             sameAs: [
               'https://linkedin.com/company/alphaedge',
               'https://twitter.com/alphaedge',
             ],
-            image: 'https://alphaedge.in/logocroppedbg.png',
+            image: 'https://alphaedge.net.in/logocroppedbg.png',
             address: {
               '@type': 'PostalAddress',
               addressCountry: 'IN',

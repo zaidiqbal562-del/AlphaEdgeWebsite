@@ -92,33 +92,70 @@ async function sendApplicationAcknowledgement(application) {
     from: `"${fromName}" <${fromAddress}>`,
     to: application.email,
     subject: `Application received — ${application.programme}`,
-    text: `Dear ${application.fullName},\n\nThank you for applying to ${application.programme} at AlphaEdge.\n\nWe have received your application and our admissions team will review your details and contact you soon within 24 hours .\n\nBest regards,\nAlphaEdge Admissions Team\n\nContact us\n1F-CS-56, Ansal Plaza Mall, Sector-1,\nVaishali, Ghaziabad,\nUttar Pradesh – 201010\n+91 92057 75137\ninfo@alphaedge.net.in`,
+    text: `Dear ${application.fullName},\n\nYour application has been received.\n\nThank you for applying to ${application.programme} at AlphaEdge. Our admissions team will review your details and contact you within 24 hours.\n\nProgramme selected: ${application.programme}\n\nIf you have any questions, contact us at info@alphaedge.net.in or +91 92057 75137.\n\nBest regards,\nAlphaEdge Admissions Team\n\n1F-CS-56, Ansal Plaza Mall, Sector-1,\nVaishali, Ghaziabad, Uttar Pradesh – 201010\nhttps://alphaedge.net.in`,
     html: `
-      <div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#0f172a;line-height:1.6">
-        <div style="text-align:center;padding:20px 0;border-bottom:1px solid #e2e8f0">
-          <img
-            src="https://alphaedge.in/logocroppedbgpxl.png"
-            alt="AlphaEdge"
-            width="180"
-            style="display:inline-block;width:180px;height:auto;max-width:180px"
-          />
-        </div>
-        <div style="padding:24px 20px">
-          <h2 style="color:#059669">Application Received</h2>
-          <p>Dear ${safeName},</p>
-          <p>Thank you for applying to <strong>${safeProgramme}</strong> at AlphaEdge.</p>
-          <p>We have received your application and our admissions team will review your details and contact you soon within 24 hours.</p>
-          <p>Best regards,<br><strong>AlphaEdge Admissions Team</strong></p>
-        </div>
-        <div style="border-top:1px solid #e2e8f0;padding:20px;background:#f8fafc;text-align:center;font-size:13px;color:#475569">
-          <strong style="display:block;margin-bottom:8px;color:#0f172a">Contact us</strong>
-          1F-CS-56, Ansal Plaza Mall, Sector-1,<br>
-          Vaishali, Ghaziabad,<br>
-          Uttar Pradesh – 201010<br>
-          <a href="tel:+919205775137" style="color:#059669;text-decoration:none">+91 92057 75137</a><br>
-          <a href="mailto:info@alphaedge.net.in" style="color:#059669;text-decoration:none">info@alphaedge.net.in</a>
-        </div>
-      </div>
+      <!doctype html>
+      <html lang="en">
+        <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
+          <div style="display:none;font-size:1px;color:#f1f5f9;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden">
+            Your AlphaEdge application has been received. Our admissions team will be in touch within 24 hours.
+          </div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f1f5f9" style="width:100%;background-color:#f1f5f9">
+            <tr>
+              <td align="center" style="padding:32px 14px">
+                <table role="presentation" width="620" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:620px;background-color:#ffffff;border:1px solid #e2e8f0;border-collapse:separate">
+                  <tr>
+                    <td align="center" bgcolor="#020817" style="padding:28px 24px;background-color:#020817">
+                      <img src="https://alphaedge.net.in/logocroppedbgpxl.png" alt="AlphaEdge Quant and Financial Engineering Academy" width="230" style="display:block;width:230px;max-width:100%;height:auto;border:0">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td height="4" bgcolor="#2dd4bf" style="height:4px;background-color:#2dd4bf;font-size:0;line-height:0">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:34px 32px 12px">
+                      <p style="margin:0 0 10px;color:#059669;font-size:12px;font-weight:bold;letter-spacing:1.5px;line-height:18px">APPLICATION CONFIRMATION</p>
+                      <h1 style="margin:0 0 20px;color:#0f172a;font-size:26px;font-weight:700;line-height:32px">Your application is received</h1>
+                      <p style="margin:0 0 14px;color:#334155;font-size:16px;line-height:25px">Dear ${safeName},</p>
+                      <p style="margin:0 0 14px;color:#334155;font-size:16px;line-height:25px">Thank you for applying to AlphaEdge. We have received your application and our admissions team will review your details and contact you within 24 hours.</p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:8px 32px 22px">
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f0fdfa" style="width:100%;background-color:#f0fdfa;border-left:4px solid #10b981">
+                        <tr>
+                          <td style="padding:16px 18px">
+                            <p style="margin:0 0 5px;color:#047857;font-size:11px;font-weight:bold;letter-spacing:1px;line-height:16px">PROGRAMME SELECTED</p>
+                            <p style="margin:0;color:#0f172a;font-size:15px;font-weight:bold;line-height:23px">${safeProgramme}</p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 32px 30px">
+                      <p style="margin:0 0 8px;color:#0f172a;font-size:15px;font-weight:bold;line-height:22px">What happens next</p>
+                      <p style="margin:0;color:#475569;font-size:14px;line-height:22px">Our admissions team will be in touch within 24 hours. If you have any questions in the meantime, just reply to this email.</p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td bgcolor="#f8fafc" style="padding:22px 32px;background-color:#f8fafc;border-top:1px solid #e2e8f0">
+                      <p style="margin:0 0 8px;color:#0f172a;font-size:14px;font-weight:bold;line-height:20px">AlphaEdge Admissions</p>
+                      <p style="margin:0 0 8px;color:#64748b;font-size:13px;line-height:20px">1F-CS-56, Ansal Plaza Mall, Sector-1, Vaishali,<br>Ghaziabad, Uttar Pradesh 201010</p>
+                      <p style="margin:0;color:#475569;font-size:13px;line-height:21px">
+                        <a href="tel:+919205775137" style="color:#047857;text-decoration:none">+91 92057 75137</a>
+                        &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <a href="mailto:info@alphaedge.net.in" style="color:#047857;text-decoration:none">info@alphaedge.net.in</a>
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:16px 0 0;color:#94a3b8;font-size:11px;line-height:17px">AlphaEdge | Quant and Financial Engineering Academy</p>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>
     `,
   });
 }

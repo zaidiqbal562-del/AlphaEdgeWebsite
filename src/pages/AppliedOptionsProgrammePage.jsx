@@ -454,7 +454,7 @@ export default function AppliedOptionsProgrammePage() {
 					</p>
 					<div className="mt-6 flex flex-col gap-4 sm:flex-row">
 						<a
-							href="https://alphaedge.in/contact"
+							href="https://alphaedge.net.in/contact"
 							target="_blank"
 							rel="noreferrer"
 							className="block rounded-full bg-[var(--accent)] px-4 py-2 text-center text-sm font-semibold text-[var(--accent-strong)] shadow-md transition-all duration-300 hover:bg-[var(--accent-strong)] hover:text-white"
@@ -462,7 +462,7 @@ export default function AppliedOptionsProgrammePage() {
 							Apply now
 						</a>
 						<a
-							href="https://alphaedge.in/contact"
+							href="https://alphaedge.net.in/contact"
 							target="_blank"
 							rel="noreferrer"
 							className="block rounded-full border border-[var(--accent)] px-4 py-2 text-center text-sm font-semibold text-[var(--accent)] transition-all duration-300 hover:bg-[var(--accent)] hover:text-[var(--accent-strong)]"

@@ -49,6 +49,10 @@ export default function AuthPage({ mode }) {
       }
 
       localStorage.removeItem('alphaedge_auth');
+      if (!isRegister && result.user?.role === 'admin') {
+        window.location.assign('https://www.alphaedge.net.in/admin');
+        return;
+      }
       navigate('/');
     } catch (requestError) {
       setError(requestError.message || 'Authentication failed.');

@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /admin-dashboard
+Disallow: /enquiries_view
+Disallow: /login
+Disallow: /signup
+Disallow: /auth
+Disallow: /api/
+
+Sitemap: https://alphaedge.net.in/sitemap.xml
