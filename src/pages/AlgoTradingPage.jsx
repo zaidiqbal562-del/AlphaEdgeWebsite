@@ -25,7 +25,7 @@ function StepList({ steps }) {
           >
             {i + 1}
           </span>
-          <p className="pt-0.5 text-sm leading-6 text-[var(--text-secondary)]">
+          <p className="min-w-0 pt-0.5 text-sm leading-6 text-[var(--text-secondary)]">
             <span className="font-semibold text-[var(--text-primary)]">{label}.</span> {text}
           </p>
         </li>
@@ -36,8 +36,8 @@ function StepList({ steps }) {
 
 function CodeBlock({ code, note }) {
   return (
-    <div>
-      <pre className={`${T.inner} overflow-x-auto font-mono text-xs leading-6 text-[var(--text-primary)]`}>
+    <div className="min-w-0">
+      <pre className={`${T.inner} max-w-full overflow-x-auto font-mono text-xs leading-6 text-[var(--text-primary)]`}>
         <code>{code}</code>
       </pre>
       {note && <p className={`${T.small} mt-2`}>{note}</p>}
@@ -113,7 +113,7 @@ function WalkForwardFolds() {
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="flex items-center gap-3">
             <span className="w-12 shrink-0 text-xs text-[var(--text-muted)]">Fold {i + 1}</span>
-            <div className="relative h-7 flex-1 overflow-hidden rounded-md bg-[var(--surface-strong)]">
+            <div className="relative h-7 min-w-0 flex-1 overflow-hidden rounded-md bg-[var(--surface-strong)]">
               <div
                 className="absolute top-0 h-full origin-left rounded-md"
                 style={{
@@ -155,18 +155,19 @@ function MetricTable() {
     ['Profit factor', 'Profits ÷ losses', '> 1.3'],
     ['Calmar ratio', 'Yearly return ÷ max DD', '> 1'],
   ];
+  const cols = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] gap-2 px-3 sm:gap-3 sm:px-4';
   return (
     <div className={`${T.card} overflow-hidden !p-0`}>
-      <div className="grid grid-cols-3 gap-3 border-b border-[var(--border-soft)] bg-[var(--surface-strong)] px-4 py-2.5 text-xs font-semibold text-[var(--text-muted)]">
+      <div className={`${cols} border-b border-[var(--border-soft)] bg-[var(--surface-strong)] py-2.5 text-xs font-semibold text-[var(--text-muted)]`}>
         <div>Metric</div>
         <div>Plain meaning</div>
         <div>Rule of thumb</div>
       </div>
       {rows.map(([metric, meaning, rule]) => (
-        <div key={metric} className="grid grid-cols-3 gap-3 border-b border-[var(--border-soft)] px-4 py-2.5 last:border-b-0">
-          <div className="text-xs font-semibold text-[var(--accent-strong)] sm:text-sm">{metric}</div>
-          <div className="text-xs leading-5 text-[var(--text-secondary)]">{meaning}</div>
-          <div className="text-xs leading-5 text-[var(--text-primary)]">{rule}</div>
+        <div key={metric} className={`${cols} border-b border-[var(--border-soft)] py-2.5 last:border-b-0`}>
+          <div className="break-words text-xs font-semibold text-[var(--accent-strong)] sm:text-sm">{metric}</div>
+          <div className="break-words text-xs leading-5 text-[var(--text-secondary)]">{meaning}</div>
+          <div className="break-words text-xs leading-5 text-[var(--text-primary)]">{rule}</div>
         </div>
       ))}
     </div>
@@ -328,7 +329,7 @@ const PAGES = [
             <ul className="mt-3 space-y-2.5">
               {regimeInputs.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                  <Check /><span>{item}</span>
+                  <Check /><span className="min-w-0">{item}</span>
                 </li>
               ))}
             </ul>
@@ -409,10 +410,10 @@ const PAGES = [
           <h3 className={T.h3}>Decision rule</h3>
           <ul className="mt-3 space-y-3">
             <li className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-              <Check /><span>IV well above forecast → sell defined-risk premium (iron condor).</span>
+              <Check /><span className="min-w-0">IV well above forecast → sell defined-risk premium (iron condor).</span>
             </li>
             <li className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-              <Check /><span>IV well below forecast → buy straddle / strangle.</span>
+              <Check /><span className="min-w-0">IV well below forecast → buy straddle / strangle.</span>
             </li>
           </ul>
           <p className={`${T.small} mt-4`}>Skip RBI / Budget / results days. Cap loss per trade.</p>
@@ -427,10 +428,10 @@ const PAGES = [
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {sentimentSteps.map(([title, text], i) => (
-            <div key={title} className={`${T.card} !p-3.5`}>
+            <div key={title} className={`${T.card} min-w-0 !p-3.5`}>
               <span className="inline-flex rounded bg-[var(--accent)]/15 px-2 py-0.5 text-xs font-bold text-[var(--accent-strong)]">{i + 1}</span>
               <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-              <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{text}</p>
+              <p className="mt-1 break-words text-xs leading-5 text-[var(--text-secondary)]">{text}</p>
             </div>
           ))}
         </div>
@@ -440,7 +441,7 @@ const PAGES = [
           <ul className="mt-3 space-y-2.5">
             {sentimentRules.map((rule) => (
               <li key={rule} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                <Check /><span>{rule}</span>
+                <Check /><span className="min-w-0">{rule}</span>
               </li>
             ))}
           </ul>
@@ -455,7 +456,7 @@ const PAGES = [
       <div className="space-y-4">
         <div className={`${T.cardAlt} overflow-hidden !p-0`}>
           {agentSchedule.map(([time, task, detail]) => (
-            <div key={time} className="grid grid-cols-[56px_1fr] gap-x-4 gap-y-0.5 border-b border-[var(--border-soft)] px-4 py-3 last:border-b-0">
+            <div key={time} className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-b border-[var(--border-soft)] px-3 py-3 last:border-b-0 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-x-4 sm:px-4">
               <time className="text-sm font-bold tabular-nums text-[var(--accent-strong)]">{time}</time>
               <p className="text-sm font-semibold text-[var(--text-primary)]">{task}</p>
               <span />
@@ -482,12 +483,13 @@ const RULED = {
 
 function Paper({ index, side, jump }) {
   const page = PAGES[index];
+  const single = side === 'single';
 
   // Empty back cover when the book has an odd number of pages
   if (!page) {
     return (
       <div
-        className={`relative w-full bg-[var(--surface)] ${side === 'left' ? 'rounded-l-xl' : 'rounded-r-xl'}`}
+        className={`relative w-full min-w-0 bg-[var(--surface)] ${side === 'left' ? 'rounded-l-xl' : 'rounded-r-xl'}`}
         style={RULED}
       />
     );
@@ -503,42 +505,48 @@ function Paper({ index, side, jump }) {
   const corners =
     side === 'left' ? 'rounded-l-xl' : side === 'right' ? 'rounded-r-xl' : 'rounded-xl';
 
+  // Horizontal padding per side. On a single (mobile) page the text sits
+  // just right of the red margin line.
+  const pad =
+    side === 'left' ? 'pl-6 pr-12' : side === 'right' ? 'pl-12 pr-6' : 'pl-9 pr-4 sm:pl-12 sm:pr-6';
+
+  const marginStyle =
+    side === 'left'
+      ? { right: '2.25rem' }
+      : side === 'right'
+        ? { left: '2.25rem' }
+        : { left: '1.65rem' };
+
   return (
-    <div className={`relative flex w-full flex-col overflow-hidden bg-[var(--surface)] ${corners}`}>
+    <div className={`relative flex w-full min-w-0 flex-col overflow-hidden bg-[var(--surface)] ${corners}`}>
       {/* ruled lines + red margin */}
       <div className="pointer-events-none absolute inset-0" style={RULED} />
       <div
         className="pointer-events-none absolute inset-y-0 w-px bg-[#ef4444]/35"
-        style={side === 'left' ? { right: '2.25rem' } : { left: '2.25rem' }}
+        style={marginStyle}
       />
       {/* gutter shadow */}
       <div className="pointer-events-none absolute inset-0 z-10" style={{ background: spine }} />
 
       {/* header */}
       <header
-        className={`relative z-[5] border-b border-[var(--border-soft)] bg-[var(--surface)]/90 py-4 backdrop-blur-[1px] ${
-          side === 'left' ? 'pl-6 pr-12' : 'pl-12 pr-6'
-        } ${side === 'single' ? '!px-6' : ''}`}
+        className={`relative z-[5] border-b border-[var(--border-soft)] bg-[var(--surface)]/90 py-3 backdrop-blur-[1px] sm:py-4 ${pad}`}
       >
         <p className={T.eyebrow}>{page.eyebrow}</p>
-        <h2 className="mt-1 text-xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-2xl">
+        <h2 className="mt-1 break-words text-lg font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-2xl">
           {page.title}
         </h2>
       </header>
 
       {/* body (grows with its content, no inner scrolling) */}
-      <div
-        className={`relative z-[5] flex-1 py-5 ${
-          side === 'left' ? 'pl-6 pr-12' : 'pl-12 pr-6'
-        } ${side === 'single' ? '!px-5' : ''}`}
-      >
+      <div className={`relative z-[5] min-w-0 flex-1 py-4 sm:py-5 ${pad}`}>
         {page.body({ jump })}
       </div>
 
       {/* page number */}
       {index > 0 && (
         <footer
-          className={`relative z-[5] flex px-6 pb-3 pt-1 text-xs tabular-nums text-[var(--text-muted)] ${
+          className={`relative z-[5] flex px-4 pb-3 pt-1 text-xs tabular-nums text-[var(--text-muted)] sm:px-6 ${
             side === 'left' ? 'justify-start' : 'justify-end'
           }`}
         >
@@ -552,10 +560,14 @@ function Paper({ index, side, jump }) {
 /* ------------------------------------------------------------------ */
 /* Hooks                                                               */
 /* ------------------------------------------------------------------ */
+const DESKTOP_QUERY = '(min-width: 1024px)';
+
 function useIsDesktop() {
-  const [desktop, setDesktop] = useState(false);
+  const [desktop, setDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(DESKTOP_QUERY).matches,
+  );
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
+    const mq = window.matchMedia(DESKTOP_QUERY);
     const update = () => setDesktop(mq.matches);
     update();
     mq.addEventListener('change', update);
@@ -592,6 +604,12 @@ function Notebook() {
         if (to === pos) return;
         setMobDir(to > pos ? 'next' : 'prev');
         setPos(to);
+        // bring the top of the page back into view after a turn
+        const el = bookRef.current;
+        if (el) {
+          const top = el.getBoundingClientRect().top;
+          if (top < 0) window.scrollBy({ top: top - 90, behavior: 'smooth' });
+        }
         return;
       }
       const to = Math.max(0, Math.min(target, TOTAL_SPREADS - 1));
@@ -673,11 +691,11 @@ function Notebook() {
   const dotCount = desktop ? TOTAL_SPREADS : TOTAL_PAGES;
 
   const navBtn =
-    'flex items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold transition ' +
+    'flex shrink-0 items-center justify-center rounded-lg border px-3 py-2 text-sm font-semibold transition sm:px-4 ' +
     'border-[var(--accent)] bg-[var(--accent)] text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100';
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto w-full min-w-0 max-w-6xl">
       <style>{`
         @keyframes nb-next { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
         @keyframes nb-prev { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
@@ -695,11 +713,11 @@ function Notebook() {
 
       {/* Leather cover */}
       <div
-        className="relative rounded-[1.4rem] p-2.5 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.55)] sm:p-4"
+        className="relative rounded-2xl p-2 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.55)] sm:rounded-[1.4rem] sm:p-4"
         style={{ background: 'linear-gradient(135deg, #3a2a1d 0%, #231710 55%, #2f2118 100%)' }}
       >
         {/* stitching */}
-        <div className="pointer-events-none absolute inset-1.5 rounded-[1.1rem] border border-dashed border-[#d9b98a]/30 sm:inset-2" />
+        <div className="pointer-events-none absolute inset-1 rounded-[0.9rem] border border-dashed border-[#d9b98a]/30 sm:inset-2 sm:rounded-[1.1rem]" />
 
         {/* Side arrows (desktop) */}
         {desktop && (
@@ -729,7 +747,7 @@ function Notebook() {
         <div
           ref={bookRef}
           onPointerDown={onPointerDown}
-          className={`relative flex min-h-[640px] w-full ${
+          className={`relative flex min-h-[520px] w-full min-w-0 lg:min-h-[640px] ${
             dragging ? 'select-none cursor-grabbing' : 'cursor-grab'
           }`}
           style={{ touchAction: 'pan-y', minHeight: lockH ? `${lockH}px` : undefined }}
@@ -741,14 +759,17 @@ function Notebook() {
               <div className="pointer-events-none absolute -bottom-2 left-4 right-4 h-2 rounded-b-xl bg-[var(--border-soft)] opacity-40" />
 
               {/* CLIP BOX: keeps the turning leaf inside the book */}
-              <div className="relative flex flex-1 overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
-                <div className="relative grid flex-1 grid-cols-2" style={{ perspective: '6500px' }}>
+              <div className="relative flex min-w-0 flex-1 overflow-hidden rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+                <div
+                  className="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+                  style={{ perspective: '6500px' }}
+                >
                   {/* left half */}
-                  <div className="flex">
+                  <div className="flex min-w-0">
                     <Paper index={leftSpread * 2} side="left" jump={jump} />
                   </div>
                   {/* right half */}
-                  <div className="flex">
+                  <div className="flex min-w-0">
                     <Paper index={rightSpread * 2 + 1} side="right" jump={jump} />
                   </div>
 
@@ -807,12 +828,12 @@ function Notebook() {
           ) : (
             <div
               key={pos}
-              className={`${mobDir === 'next' ? 'nb-single-next' : 'nb-single-prev'} relative flex flex-1 shadow-[0_8px_30px_rgba(0,0,0,0.35)]`}
+              className={`${mobDir === 'next' ? 'nb-single-next' : 'nb-single-prev'} relative flex min-w-0 flex-1 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)]`}
             >
               <Paper index={pos} side="single" jump={jump} />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-2 right-6 z-40 h-12 w-3.5 bg-[var(--accent)] shadow-md"
+                className="pointer-events-none absolute -top-1.5 right-5 z-40 h-10 w-3 bg-[var(--accent)] shadow-md sm:-top-2 sm:right-6 sm:h-12 sm:w-3.5"
                 style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)' }}
               />
             </div>
@@ -821,12 +842,13 @@ function Notebook() {
       </div>
 
       {/* Controls */}
-      <div className="mt-6 flex items-center justify-between gap-3">
+      <div className="mt-5 flex items-center justify-between gap-2 sm:mt-6 sm:gap-3">
         <button type="button" onClick={prev} disabled={current === 0 || !!flip} className={navBtn}>
           ← Previous
         </button>
 
-        <div className="flex items-center gap-2">
+        {/* dots on larger screens, a compact counter on phones */}
+        <div className="hidden items-center gap-2 sm:flex">
           {Array.from({ length: dotCount }).map((_, i) => (
             <button
               key={i}
@@ -840,6 +862,9 @@ function Notebook() {
             />
           ))}
         </div>
+        <span className="text-xs font-medium tabular-nums text-[var(--text-muted)] sm:hidden">
+          {current + 1} / {dotCount}
+        </span>
 
         <button type="button" onClick={next} disabled={current === last || !!flip} className={navBtn}>
           Next →
@@ -847,7 +872,10 @@ function Notebook() {
       </div>
 
       <p className={`${T.small} mt-4 text-center`}>
-        Drag or swipe the page, use the arrows, dots, or ← → keys to turn the page
+        <span className="sm:hidden">Swipe the page or use the buttons to turn it</span>
+        <span className="hidden sm:inline">
+          Drag or swipe the page, use the arrows, dots, or ← → keys to turn the page
+        </span>
       </p>
     </div>
   );
@@ -868,7 +896,7 @@ export default function AlgoTradingPage() {
         <Reveal
           as="h1"
           delay={100}
-          className="mt-3 max-w-4xl text-4xl font-black leading-[1.1] tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl"
+          className="mt-3 max-w-4xl text-3xl font-black leading-[1.1] tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl"
         >
           Six algorithms, built from data to desk
         </Reveal>
