@@ -285,11 +285,21 @@ export default function HomePage() {
           <AlgoThresholdMeter />
         </ChartCard>
 
-        <Reveal
-          as="p"
-          className="mt-12 max-w-4xl text-2xl font-bold leading-snug text-[var(--text-primary)] sm:text-3xl"
-        >
-          Desks that understand AI and its controls will build faster — and stay compliant.
+        {/* Photo banner (pic1): the closing statement of this section, set over the trading-desk photo. */}
+        <Reveal className="relative isolate mt-12 overflow-hidden rounded-3xl border border-[var(--border-soft)]">
+          <img
+            src="/pic1.jpg"
+            alt="Analyst monitoring live trading charts across several screens"
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/35" />
+          <div className="px-6 py-14 sm:px-10 sm:py-20 lg:py-24">
+            <p className="max-w-3xl text-2xl font-bold leading-snug text-white drop-shadow-md sm:text-3xl lg:text-4xl">
+              Desks that understand AI and its controls will build faster — and stay compliant.
+            </p>
+          </div>
         </Reveal>
 
         <Reveal as="p" delay={100} className="mt-6 text-sm text-[var(--text-muted)]">
@@ -310,13 +320,30 @@ export default function HomePage() {
           }
         />
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {pillars.map((pillar, i) => (
-            <Reveal key={pillar.title} delay={(i % 3) * 120} className={T.card}>
-              <h3 className={T.h3}>{pillar.title}</h3>
-              <p className={T.body}>{pillar.description}</p>
-            </Reveal>
-          ))}
+        <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_1.3fr]">
+          {/* Photo (pic2): the mathematics behind the models. On mobile it sits above the cards. */}
+          <Reveal className="relative isolate min-h-[260px] overflow-hidden rounded-3xl border border-[var(--border-soft)]">
+            <img
+              src="/pic2.jpg"
+              alt="Quantitative analysis formulas and statistical models"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
+            <p className="absolute inset-x-0 bottom-0 p-6 text-lg font-semibold leading-snug text-white drop-shadow-md sm:text-xl">
+              Every model starts with the mathematics behind it.
+            </p>
+          </Reveal>
+
+          <div className="flex flex-col gap-4">
+            {pillars.map((pillar, i) => (
+              <Reveal key={pillar.title} delay={i * 120} className={`${T.card} flex-1`}>
+                <h3 className={T.h3}>{pillar.title}</h3>
+                <p className={T.body}>{pillar.description}</p>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </Section>
 
@@ -338,7 +365,22 @@ export default function HomePage() {
           ))}
         </div>
 
-        <CapstoneBanner>Build, backtest and paper-trade an ML + LLM signal on real NSE data</CapstoneBanner>
+        {/* Photo (pic3): the capstone, shown next to the laptop-with-charts photo. Stacks on mobile. */}
+        <Reveal className="mt-8 grid overflow-hidden rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 lg:grid-cols-[1fr_1.1fr]">
+          <img
+            src="/pic3.jpg"
+            alt="Laptop showing several market charts"
+            loading="lazy"
+            decoding="async"
+            className="h-56 w-full object-cover sm:h-72 lg:h-full"
+          />
+          <div className="flex flex-col justify-center p-6 sm:p-8">
+            <p className="text-sm font-semibold text-[var(--accent-strong)]">Capstone</p>
+            <p className="mt-2 text-xl font-semibold leading-snug text-[var(--text-primary)] sm:text-2xl">
+              Build, backtest and paper-trade an ML + LLM signal on real NSE data
+            </p>
+          </div>
+        </Reveal>
       </Section>
 
       {/* ============================ OUTCOMES ============================ */}
@@ -471,7 +513,7 @@ export default function HomePage() {
             
             <Link
               to="/admissions"
-              className="inline-flex items-center justify-center rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-black shadow-lg transition hover:brightness-110"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-black shadow-lg transition hover:brightness-110 sm:w-auto"
             >
               Apply for next cohort
             </Link>

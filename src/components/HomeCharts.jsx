@@ -116,12 +116,12 @@ export function AlgoThresholdMeter() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 text-sm leading-6">
+      <div className="mt-6 grid gap-3 text-sm leading-6 sm:grid-cols-2 sm:gap-4">
         <p className="text-[var(--text-secondary)]">
           <span className="font-semibold text-[var(--accent-strong)]">Up to 10:</span> every algo order carries an
           exchange-issued tag.
         </p>
-        <p className="text-right text-[var(--text-secondary)]">
+        <p className="text-[var(--text-secondary)] sm:text-right">
           <span className="font-semibold text-[#f59e0b]">Above 10:</span> the strategy must be registered.
         </p>
       </div>

@@ -96,16 +96,16 @@ export default function Navbar() {
   
 :root,
 :root[data-theme="light"] {
-  --nav-bg: rgba(156, 163, 175, 0.97); /* gray-400 */
-  --nav-border: #6b7280;               /* gray-500 */
-  --nav-text: #111827;
-  --nav-surface: #d1d5db;              /* gray-300 */
-  --nav-hover: #cbd5e1;
-  --nav-active: #d1d5db;               /* neutral grey */
-  --nav-active-mobile: #9ca3af;
-  --nav-btn-bg: #e5e7eb;
-  --nav-btn-border: #6b7280;
-  --nav-btn-border-hover: #374151;
+  --nav-bg: rgba(45, 45, 45, 0.97);
+  --nav-border: #525252;
+  --nav-text: #f5f5f5;
+  --nav-surface: #333333;
+  --nav-hover: rgba(255, 255, 255, 0.10);
+  --nav-active: rgba(255, 255, 255, 0.14);
+  --nav-active-mobile: rgba(255, 255, 255, 0.12);
+  --nav-btn-bg: #404040;
+  --nav-btn-border: #666666;
+  --nav-btn-border-hover: #a3a3a3;
 }
 
 :root[data-theme="dark"] {
@@ -120,7 +120,13 @@ export default function Navbar() {
   --nav-btn-border: #666666;
   --nav-btn-border-hover: #a3a3a3;
 }
-
+/* Force white text in navbar in BOTH themes */
+.alphaedge-navbar,
+.alphaedge-navbar a,
+.alphaedge-navbar button,
+.alphaedge-navbar span {
+  color: #f5f5f5 !important;
+}
 `}</style>
 			<div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
 				<Link to="/" className="relative flex h-10 w-28 shrink-0 items-center overflow-visible" aria-label="AlphaEdge home page">
