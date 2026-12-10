@@ -37,6 +37,20 @@ export default function Layout({ title, description, keywords, children }) {
 
         <meta property="og:type" content="website" />
 
+        <meta property="og:url" content={`https://alphaedge.net.in${location.pathname}`} />
+
+        <meta property="og:site_name" content="AlphaEdge" />
+
+        <meta property="og:image" content="https://alphaedge.net.in/logocroppedbg.png" />
+
+        <meta name="twitter:card" content="summary" />
+
+        <meta name="twitter:title" content={title} />
+
+        <meta name="twitter:description" content={description} />
+
+        <meta name="twitter:image" content="https://alphaedge.net.in/logocroppedbg.png" />
+
         <meta name="robots" content="index, follow" />
 
         <meta name="author" content="AlphaEdge" />
@@ -64,6 +78,18 @@ export default function Layout({ title, description, keywords, children }) {
             },
           })}
         </script>
+
+        {location.pathname === '/' && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: 'AlphaEdge',
+              alternateName: 'Alpha Edge',
+              url: 'https://alphaedge.net.in/',
+            })}
+          </script>
+        )}
       </Helmet>
 
       {/* ================= PAGE ================= */}

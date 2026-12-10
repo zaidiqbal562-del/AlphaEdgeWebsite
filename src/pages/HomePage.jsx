@@ -143,9 +143,9 @@ export default function HomePage() {
 
   return (
     <Layout
-      title="AlphaEdge | Quantitative Finance, Algorithmic Trading & AI Institute"
-      description="AlphaEdge is a premium research-led institute for quantitative finance, algorithmic trading and applied AI. Learn end-to-end from market foundations to production-grade systems."
-      keywords="quantitative finance, algorithmic trading, AI, machine learning, research-led education, fintech"
+      title="Quantitative Finance & AI Institute in India | AlphaEdge"
+      description="Explore AlphaEdge's 52-week programme in quantitative finance, algorithmic trading and applied AI. Learn machine learning and LLM workflows using Indian market and NSE data."
+      keywords="quantitative finance course India, algorithmic trading course India, AI in finance, machine learning for finance, NSE, financial engineering"
     >
       {/* ============================ HERO ============================ */}
       <section className="relative isolate flex min-h-[90svh] w-full items-center overflow-hidden sm:min-h-[80vh] lg:min-h-0">
