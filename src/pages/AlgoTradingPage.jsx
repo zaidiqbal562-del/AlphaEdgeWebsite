@@ -1,6 +1,6 @@
 import Layout from '../layout/Layout';
-import { T, Reveal, Section, Check, Banner } from '../components/ui';
-import { ChartCard, useChart } from '../components/Ai900Charts';
+import { T, Reveal, Section } from '../components/ui';
+import { useChart } from '../components/Ai900Charts';
 import { useRef, useState, useEffect, useCallback } from 'react';
 
 /* ------------------------------------------------------------------ */
@@ -11,22 +11,86 @@ const AXIS = 'var(--text-muted)';
 const FLIP_MS = 700;
 const DRAG_THRESHOLD = 50;
 
+const HAND = "'Caveat', 'Bradley Hand', 'Segoe Script', 'Comic Sans MS', cursive";
+const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
+const WOBBLE = '255px 15px 225px 15px / 15px 225px 15px 255px';
+
+const Tape = ({ className = '' }) => (
+  <span aria-hidden="true" className={`absolute z-[1] bg-white/50 shadow-sm ${className}`} style={{ clipPath: TAPE_CLIP }} />
+);
+
+const Squiggle = () => (
+  <svg viewBox="0 0 48 6" width="48" height="6" className="shrink-0 text-[var(--accent)]" aria-hidden="true">
+    <path d="M1 3 Q4 0 7 3 T13 3 T19 3 T25 3 T31 3 T37 3 T43 3 T47 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+/* Handwritten heading with a squiggle underline */
+const Scribble = ({ children }) => (
+  <h3 className="flex items-center gap-2 text-2xl font-bold leading-8 text-[var(--text-primary)]">
+    {children}
+    <Squiggle />
+  </h3>
+);
+
+/* Highlighter swipe behind inline text */
+const Hl = ({ color = C.accent, children }) => (
+  <span
+    className="[box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+    style={{ backgroundImage: `linear-gradient(transparent 55%, ${tint(color, 38)} 55%)` }}
+  >
+    {children}
+  </span>
+);
+
+const Tick = () => (
+  <svg viewBox="0 0 20 20" width="20" height="20" className="mt-1 shrink-0" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 11 L8 16 L17 4" />
+  </svg>
+);
+
+const DownArrow = ({ color = 'var(--accent)' }) => (
+  <svg viewBox="0 0 24 30" width="24" height="30" className="my-0.5 ml-3" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2 C9 10 15 16 12 26 M6 20 L12 27 L18 20" />
+  </svg>
+);
+
+/* Pencil aside, like a note in the margin */
+const Aside = ({ children }) => (
+  <p className="mt-3 -rotate-[0.5deg] text-lg leading-6 text-[var(--text-muted)]">✎ {children}</p>
+);
+
+function InkList({ items }) {
+  return (
+    <ul className="mt-1 space-y-1">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2.5 text-xl leading-7 text-[var(--text-primary)]">
+          <Tick />
+          <span className="min-w-0">{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function StepList({ steps }) {
   return (
-    <ol className="space-y-3.5">
+    <ol className="space-y-2.5">
       {steps.map(([label, text], i) => (
         <li key={label} className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--surface-strong)] text-xs font-bold text-[var(--accent-strong)]"
+            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[var(--accent)] text-lg font-bold leading-none text-[var(--accent-strong)]"
+            style={{ borderRadius: WOBBLE }}
           >
             {i + 1}
           </span>
-          <p className="min-w-0 pt-0.5 text-sm leading-6 text-[var(--text-secondary)]">
-            <span className="font-semibold text-[var(--text-primary)]">{label}.</span> {text}
+          <p className="min-w-0 text-xl leading-7 text-[var(--text-secondary)]">
+            <Hl><span className="font-bold text-[var(--text-primary)]">{label}</span></Hl> — {text}
           </p>
         </li>
       ))}
@@ -34,13 +98,57 @@ function StepList({ steps }) {
   );
 }
 
+/* A printout taped onto the page */
 function CodeBlock({ code, note }) {
   return (
-    <div className="min-w-0">
-      <pre className={`${T.inner} max-w-full overflow-x-auto font-mono text-xs leading-6 text-[var(--text-primary)]`}>
-        <code>{code}</code>
-      </pre>
-      {note && <p className={`${T.small} mt-2`}>{note}</p>}
+    <div className="min-w-0 pt-3">
+      <div className="relative -rotate-[0.5deg]">
+        <Tape className="-top-2.5 left-5 h-4 w-12 -rotate-3" />
+        <Tape className="-top-2.5 right-5 h-4 w-12 rotate-2" />
+        <pre className="max-w-full overflow-x-auto rounded-sm bg-[var(--surface-strong)] px-4 py-4 font-mono text-xs leading-6 text-[var(--text-primary)] shadow-[0_4px_10px_rgba(0,0,0,0.18)]">
+          <code>{code}</code>
+        </pre>
+      </div>
+      {note && <Aside>{note}</Aside>}
+    </div>
+  );
+}
+
+/* A chart or figure taped on, with a handwritten caption */
+function Figure({ title, caption, legend, children }) {
+  return (
+    <figure className="relative -rotate-[0.4deg] rounded-sm bg-[var(--surface-strong)] px-4 pb-4 pt-5 shadow-[0_4px_12px_rgba(0,0,0,0.18)]">
+      <Tape className="-top-2.5 left-1/2 h-4 w-14 -translate-x-1/2 rotate-1" />
+      <figcaption className="text-2xl font-bold leading-8 text-[var(--text-primary)]">{title}</figcaption>
+      <div className="mt-2">{children}</div>
+      {legend && (
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+          {legend.map((l) => (
+            <li key={l.label} className="flex items-center gap-1.5 text-lg leading-6 text-[var(--text-secondary)]">
+              <span className="h-3 w-3 rounded-full" style={{ background: l.color }} />
+              {l.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      {caption && <p className="mt-2 text-lg leading-6 text-[var(--text-muted)]">{caption}</p>}
+    </figure>
+  );
+}
+
+/* Hand-boxed remark, replaces the old banner */
+function MarginNote({ label, color = C.accent, children }) {
+  return (
+    <div
+      className="-rotate-[0.6deg] border-2 border-dashed px-4 py-3"
+      style={{ borderColor: tint(color, 70), borderRadius: WOBBLE, background: tint(color, 8) }}
+    >
+      {label && (
+        <span className="mb-0.5 block font-sans text-[11px] font-bold uppercase tracking-widest" style={{ color }}>
+          {label}
+        </span>
+      )}
+      <p className="text-xl leading-7 text-[var(--text-primary)]">{children}</p>
     </div>
   );
 }
@@ -112,8 +220,8 @@ function WalkForwardFolds() {
       <div className="space-y-3">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="flex items-center gap-3">
-            <span className="w-12 shrink-0 text-xs text-[var(--text-muted)]">Fold {i + 1}</span>
-            <div className="relative h-7 min-w-0 flex-1 overflow-hidden rounded-md bg-[var(--surface-strong)]">
+            <span className="w-16 shrink-0 text-lg leading-6 text-[var(--text-muted)]">Fold {i + 1}</span>
+            <div className="relative h-7 min-w-0 flex-1 overflow-hidden rounded-md bg-[var(--surface)]">
               <div
                 className="absolute top-0 h-full origin-left rounded-md"
                 style={{
@@ -139,9 +247,7 @@ function WalkForwardFolds() {
           </div>
         ))}
       </div>
-      <p className={`${T.small} mt-4`}>
-        The model never sees the test months while it learns. Then the window rolls forward.
-      </p>
+      <Aside>The model never sees the test months while it learns. Then the window rolls forward.</Aside>
     </div>
   );
 }
@@ -155,21 +261,21 @@ function MetricTable() {
     ['Profit factor', 'Profits ÷ losses', '> 1.3'],
     ['Calmar ratio', 'Yearly return ÷ max DD', '> 1'],
   ];
-  const cols = 'grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] gap-2 px-3 sm:gap-3 sm:px-4';
   return (
-    <div className={`${T.card} overflow-hidden !p-0`}>
-      <div className={`${cols} border-b border-[var(--border-soft)] bg-[var(--surface-strong)] py-2.5 text-xs font-semibold text-[var(--text-muted)]`}>
-        <div>Metric</div>
-        <div>Plain meaning</div>
-        <div>Rule of thumb</div>
+    <div className="min-w-0">
+      <Scribble>Score the results</Scribble>
+      <div className="mt-1">
+        {rows.map(([metric, meaning, rule]) => (
+          <div key={metric} className="border-b border-dashed border-[var(--border-soft)] py-1.5 last:border-b-0">
+            <div className="flex items-end gap-2">
+              <span className="text-xl font-bold leading-7 text-[var(--text-primary)]"><Hl>{metric}</Hl></span>
+              <span aria-hidden="true" className="mb-2 min-w-4 flex-1 border-b-2 border-dotted border-[var(--text-muted)]/50" />
+              <span className="shrink-0 text-xl font-bold leading-7 text-[var(--accent-strong)]">{rule}</span>
+            </div>
+            <p className="text-lg leading-6 text-[var(--text-secondary)]">{meaning}</p>
+          </div>
+        ))}
       </div>
-      {rows.map(([metric, meaning, rule]) => (
-        <div key={metric} className={`${cols} border-b border-[var(--border-soft)] py-2.5 last:border-b-0`}>
-          <div className="break-words text-xs font-semibold text-[var(--accent-strong)] sm:text-sm">{metric}</div>
-          <div className="break-words text-xs leading-5 text-[var(--text-secondary)]">{meaning}</div>
-          <div className="break-words text-xs leading-5 text-[var(--text-primary)]">{rule}</div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -197,9 +303,9 @@ const classifierCode = `for w in walk_forward(train="3y", test="3m"):
 
 const regimeInputs = ['20-day return', '20-day volatility', 'India VIX level', 'Breadth: % of stocks above 50-DMA'];
 const regimes = [
-  ['Calm trend', 'Momentum and breakouts, full size.'],
-  ['Range-bound', 'Mean reversion and option selling.'],
-  ['Stress', 'Cut size, hedge, or stay flat.'],
+  ['Calm trend', 'Momentum and breakouts, full size.', C.accent],
+  ['Range-bound', 'Mean reversion and option selling.', C.blue],
+  ['Stress', 'Cut size, hedge, or stay flat.', '#ef4444'],
 ];
 
 const pairsSteps = [
@@ -212,9 +318,9 @@ const pairsSteps = [
 ];
 
 const lstmCards = [
-  ['Input · 60 days', 'NIFTY returns, realised volatility, India VIX, ATM IV and PCR.'],
-  ['Model', 'LSTM, 2 layers × 64 units, dropout 0.2.'],
-  ['Output', 'Forecast of the next 5 days of realised volatility.'],
+  ['Input · 60 days', 'NIFTY returns, realised volatility, India VIX, ATM IV and PCR.', C.blue],
+  ['Model', 'LSTM, 2 layers × 64 units, dropout 0.2.', C.violet],
+  ['Output', 'Forecast of the next 5 days of realised volatility.', C.amber],
 ];
 
 const lstmCode = `model = Sequential([
@@ -260,6 +366,51 @@ const agentSchedule = [
 ];
 
 /* ------------------------------------------------------------------ */
+/* Contents data                                                       */
+/* ------------------------------------------------------------------ */
+const TOC = [
+  {
+    group: 'Read the market',
+    items: [
+      { tag: 'Algorithm 1', kind: 'Classification', color: C.accent, page: 1,
+        name: 'NIFTY next-day direction classifier',
+        blurb: 'Will tomorrow close higher? A probability, not a guess.' },
+      { tag: 'Algorithm 2', kind: 'Unsupervised', color: C.violet, page: 2,
+        name: 'Market regime detection',
+        blurb: 'Decide which strategy is allowed to trade today.' },
+    ],
+  },
+  {
+    group: 'Trade the edge',
+    items: [
+      { tag: 'Algorithm 3', kind: 'Stat-arb', color: C.blue, page: 3,
+        name: 'Pairs trading with cointegration',
+        blurb: 'Trade the spread between two related stocks.' },
+      { tag: 'Validation', kind: 'Method', color: C.amber, page: 4,
+        name: 'Walk-forward testing',
+        blurb: 'The test that keeps every recipe honest, plus the metrics.' },
+    ],
+  },
+  {
+    group: 'Modern AI',
+    items: [
+      { tag: 'Algorithm 4', kind: 'Deep learning', color: C.violet, page: 5,
+        name: 'LSTM volatility forecaster',
+        blurb: 'Forecast 5-day volatility and compare it with implied vol.' },
+      { tag: 'Algorithm 5', kind: 'Generative AI', color: C.blue, page: 6,
+        name: 'Announcement sentiment as a feature',
+        blurb: 'Turn NSE filings into scored, auditable model inputs.' },
+      { tag: 'Algorithm 6', kind: 'Agentic AI', color: C.amber, page: 7,
+        name: 'Pre-market brief agent',
+        blurb: 'A read-only agent that drafts the morning plan.' },
+    ],
+  },
+];
+
+const TAPE_CLIP =
+  'polygon(0 8%, 6% 0, 12% 8%, 18% 0, 24% 8%, 30% 0, 36% 8%, 42% 0, 48% 8%, 54% 0, 60% 8%, 66% 0, 72% 8%, 78% 0, 84% 8%, 90% 0, 96% 8%, 100% 0, 100% 92%, 94% 100%, 88% 92%, 82% 100%, 76% 92%, 70% 100%, 64% 92%, 58% 100%, 52% 92%, 46% 100%, 40% 92%, 34% 100%, 28% 92%, 22% 100%, 16% 92%, 10% 100%, 4% 92%, 0 100%)';
+
+/* ------------------------------------------------------------------ */
 /* Notebook pages                                                      */
 /* Index 0 is the contents page; the rest are numbered 1–7.            */
 /* Each page is one half of a spread on desktop, a full page on mobile. */
@@ -268,51 +419,110 @@ const PAGES = [
   {
     eyebrow: 'Field notes',
     title: 'Contents',
-    body: ({ jump }) => {
-      const toc = [
-        ['Algorithm 1', 'NIFTY next-day direction classifier', 1],
-        ['Algorithm 2', 'Market regime detection', 2],
-        ['Algorithm 3', 'Pairs trading with cointegration', 3],
-        ['Validation', 'Walk-forward testing', 4],
-        ['Algorithm 4', 'LSTM volatility forecaster', 5],
-        ['Algorithm 5', 'Announcement sentiment as a feature', 6],
-        ['Algorithm 6', 'Pre-market brief agent', 7],
-      ];
-      return (
-        <div>
-          <p className="text-sm leading-6 text-[var(--text-secondary)]">
-            Six recipes on Indian market data, plus the testing method that keeps them honest. Tap a line to turn to it.
+    body: ({ jump }) => (
+      <div>
+        {/* Sticky note, taped on */}
+        <div className="relative mb-6 ml-1 max-w-[18rem] -rotate-1 rounded-sm bg-[#fde68a] px-4 pb-3 pt-4 text-[#5b4a14] shadow-[0_6px_14px_rgba(0,0,0,0.25)]">
+          <Tape className="-top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-2" />
+          <p className="text-lg leading-5">
+            Six recipes on Indian market data, plus the test that keeps them honest.
           </p>
-          <ul className="mt-5 divide-y divide-dashed divide-[var(--border-soft)]">
-            {toc.map(([tag, name, page]) => (
-              <li key={name}>
-                <button
-                  type="button"
-                  onClick={() => jump(page)}
-                  className="group flex w-full items-baseline gap-3 py-3 text-left"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold text-[var(--accent-strong)]">{tag}</span>
-                    <span className="block text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-strong)] sm:text-base">
-                      {name}
-                    </span>
-                  </span>
-                  <span className="shrink-0 font-mono text-sm tabular-nums text-[var(--text-muted)]">p. {page}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-1.5 flex items-center gap-1.5 text-base font-bold">
+            Tap a line to turn to it
+            <svg viewBox="0 0 28 12" width="28" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M1 7 C8 2 15 11 25 6 M20 2 L25 6 L19 10" />
+            </svg>
+          </p>
         </div>
-      );
-    },
+
+        {/* Groups */}
+        <div className="space-y-5">
+          {TOC.map(({ group, items }) => (
+            <section key={group}>
+              <Scribble>{group}</Scribble>
+
+              <ul className="mt-1">
+                {items.map((it) => (
+                  <li key={it.name}>
+                    <button
+                      type="button"
+                      onClick={() => jump(it.page)}
+                      className="group block w-full rounded-lg py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                    >
+                      {/* tag line */}
+                      <span className="flex items-center gap-2">
+                        <span className="font-sans text-[10px] font-bold uppercase tracking-wider" style={{ color: it.color }}>
+                          {it.tag}
+                        </span>
+                        <span
+                          className="rounded-full px-2 py-px font-sans text-[10px] font-semibold"
+                          style={{ background: tint(it.color, 16), color: it.color }}
+                        >
+                          {it.kind}
+                        </span>
+                        {it.page === 1 && (
+                          <span className="ml-auto -rotate-3 text-xl text-[var(--accent-strong)]">
+                            start here ↘
+                          </span>
+                        )}
+                      </span>
+
+                      {/* title · dot leader · page stamp */}
+                      <span className="mt-0.5 flex items-end gap-2">
+                        <span className="min-w-0 text-xl font-bold leading-6 text-[var(--text-primary)] sm:text-2xl">
+                          <span
+                            className="transition-[background-size] duration-300 ease-out [background-size:0%_100%] group-hover:[background-size:100%_100%] group-focus-visible:[background-size:100%_100%] motion-reduce:transition-none [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+                            style={{
+                              backgroundImage: `linear-gradient(transparent 55%, ${tint(it.color, 38)} 55%)`,
+                              backgroundRepeat: 'no-repeat',
+                              backgroundPosition: '0 0',
+                            }}
+                          >
+                            {it.name}
+                          </span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="mb-2 min-w-4 flex-1 border-b-2 border-dotted border-[var(--text-muted)]/50"
+                        />
+                        <span
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-dashed bg-[var(--surface)] font-mono text-xs font-bold tabular-nums text-[var(--text-primary)] transition duration-200 group-hover:-rotate-6 group-hover:border-solid group-hover:bg-[var(--stamp)] group-hover:text-white group-focus-visible:-rotate-6 group-focus-visible:border-solid group-focus-visible:bg-[var(--stamp)] group-focus-visible:text-white motion-reduce:transition-none"
+                          style={{ borderColor: it.color, '--stamp': it.color }}
+                        >
+                          {it.page}
+                        </span>
+                      </span>
+
+                      {/* blurb */}
+                      <span className="mt-0.5 block pr-9 text-lg leading-5 text-[var(--text-secondary)]">
+                        {it.blurb}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        {/* Rubber stamp */}
+        <div className="mt-6 inline-block -rotate-2 rounded-md border-2 border-dashed border-[var(--accent)]/60 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--accent-strong)]/80">
+          6 recipes · 1 test method · 7 pages
+        </div>
+      </div>
+    ),
   },
   {
     eyebrow: 'Algorithm 1 · Classification',
     title: 'NIFTY next-day direction classifier',
     body: () => (
-      <div className="space-y-4">
-        <div className={T.cardAlt}><StepList steps={classifierSteps} /></div>
-        <div className={T.cardAlt}>
+      <div className="space-y-6">
+        <div>
+          <Scribble>The recipe</Scribble>
+          <div className="mt-2"><StepList steps={classifierSteps} /></div>
+        </div>
+        <div>
+          <Scribble>In code</Scribble>
           <CodeBlock code={classifierCode} note="Tune inside walk-forward windows only." />
         </div>
       </div>
@@ -322,33 +532,41 @@ const PAGES = [
     eyebrow: 'Algorithm 2 · Unsupervised learning',
     title: 'Market regime detection',
     body: () => (
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className={T.card}>
-            <h3 className={T.h3}>Inputs, daily</h3>
-            <ul className="mt-3 space-y-2.5">
-              {regimeInputs.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                  <Check /><span className="min-w-0">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="flex flex-col justify-center rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-5 text-center">
-            <p className={T.eyebrow}>Model</p>
-            <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">HMM or K-Means</p>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">3 states · retrained monthly</p>
+      <div className="space-y-6">
+        <div>
+          <Scribble>Feed it, every day</Scribble>
+          <InkList items={regimeInputs} />
+        </div>
+
+        {/* arrow into a hand-circled model name */}
+        <div className="flex items-center gap-3">
+          <svg viewBox="0 0 48 40" width="48" height="40" className="shrink-0 text-[var(--accent)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 4 C6 24 18 32 40 30 M33 23 L41 30 L32 36" />
+          </svg>
+          <div
+            className="-rotate-1 border-[3px] border-[var(--accent)] px-6 py-2 text-center"
+            style={{ borderRadius: '50% 45% 52% 48% / 55% 50% 50% 45%' }}
+          >
+            <p className="text-3xl font-bold leading-8 text-[var(--text-primary)]">HMM or K-Means</p>
+            <p className="text-lg leading-6 text-[var(--text-secondary)]">3 states · retrained monthly</p>
           </div>
         </div>
-        <div className="space-y-3">
-          {regimes.map(([title, copy]) => (
-            <div key={title} className={`${T.card} !p-4`}>
-              <h3 className="text-base font-semibold text-[var(--text-primary)]">{title}</h3>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">{copy}</p>
-            </div>
-          ))}
+
+        <div>
+          <Scribble>Three moods of the market</Scribble>
+          <ul className="mt-1">
+            {regimes.map(([title, copy, color]) => (
+              <li key={title} className="flex flex-wrap items-baseline gap-x-3 border-b border-dashed border-[var(--border-soft)] py-2 last:border-b-0">
+                <span className="text-2xl font-bold leading-8 text-[var(--text-primary)]"><Hl color={color}>{title}</Hl></span>
+                <span className="text-xl leading-7 text-[var(--text-secondary)]">→ {copy}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <Banner>Most strategies work in one regime and bleed in another. <strong>The regime model decides which strategy may trade today.</strong></Banner>
+
+        <MarginNote>
+          Most strategies work in one regime and bleed in another. <strong>The regime model decides which strategy may trade today.</strong>
+        </MarginNote>
       </div>
     ),
   },
@@ -356,9 +574,8 @@ const PAGES = [
     eyebrow: 'Algorithm 3 · Statistical arbitrage',
     title: 'Pairs trading with cointegration',
     body: () => (
-      <div className="space-y-4">
-        <ChartCard
-          alt
+      <div className="space-y-6">
+        <Figure
           title="The spread z-score"
           caption="Enter at ±2, exit at 0, stop beyond ±3.5"
           legend={[
@@ -368,8 +585,11 @@ const PAGES = [
           ]}
         >
           <PairsChart />
-        </ChartCard>
-        <div className={T.cardAlt}><StepList steps={pairsSteps} /></div>
+        </Figure>
+        <div>
+          <Scribble>The recipe</Scribble>
+          <div className="mt-2"><StepList steps={pairsSteps} /></div>
+        </div>
       </div>
     ),
   },
@@ -377,8 +597,8 @@ const PAGES = [
     eyebrow: 'Module · Validation',
     title: 'Walk-forward testing',
     body: () => (
-      <div className="space-y-4">
-        <ChartCard
+      <div className="space-y-6">
+        <Figure
           title="Train → Test → Roll"
           legend={[
             { label: 'Train (past only)', color: 'var(--accent)' },
@@ -386,7 +606,7 @@ const PAGES = [
           ]}
         >
           <WalkForwardFolds />
-        </ChartCard>
+        </Figure>
         <MetricTable />
       </div>
     ),
@@ -395,28 +615,32 @@ const PAGES = [
     eyebrow: 'Algorithm 4 · Deep learning',
     title: 'LSTM volatility forecaster',
     body: () => (
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {lstmCards.map(([title, text]) => (
-            <div key={title} className={`${T.cardAlt} !p-4`}>
-              <div className="mb-3 h-1 w-8 rounded-full bg-[var(--accent)]" />
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-              <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{text}</p>
-            </div>
-          ))}
+      <div className="space-y-6">
+        <div>
+          <Scribble>The pipeline</Scribble>
+          <ol className="mt-2">
+            {lstmCards.map(([title, text, color], i) => (
+              <li key={title}>
+                <p className="text-2xl font-bold leading-8 text-[var(--text-primary)]"><Hl color={color}>{title}</Hl></p>
+                <p className="text-xl leading-7 text-[var(--text-secondary)]">{text}</p>
+                {i < lstmCards.length - 1 && <DownArrow color={color} />}
+              </li>
+            ))}
+          </ol>
         </div>
-        <div className={T.cardAlt}><CodeBlock code={lstmCode} /></div>
-        <div className={T.cardAlt}>
-          <h3 className={T.h3}>Decision rule</h3>
-          <ul className="mt-3 space-y-3">
-            <li className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-              <Check /><span className="min-w-0">IV well above forecast → sell defined-risk premium (iron condor).</span>
-            </li>
-            <li className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-              <Check /><span className="min-w-0">IV well below forecast → buy straddle / strangle.</span>
-            </li>
-          </ul>
-          <p className={`${T.small} mt-4`}>Skip RBI / Budget / results days. Cap loss per trade.</p>
+        <div>
+          <Scribble>In code</Scribble>
+          <CodeBlock code={lstmCode} />
+        </div>
+        <div>
+          <Scribble>Decision rule</Scribble>
+          <InkList
+            items={[
+              'IV well above forecast → sell defined-risk premium (iron condor).',
+              'IV well below forecast → buy straddle / strangle.',
+            ]}
+          />
+          <Aside>Skip RBI / Budget / results days. Cap loss per trade.</Aside>
         </div>
       </div>
     ),
@@ -425,26 +649,18 @@ const PAGES = [
     eyebrow: 'Algorithm 5 · Generative AI',
     title: 'Announcement sentiment as a feature',
     body: () => (
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {sentimentSteps.map(([title, text], i) => (
-            <div key={title} className={`${T.card} min-w-0 !p-3.5`}>
-              <span className="inline-flex rounded bg-[var(--accent)]/15 px-2 py-0.5 text-xs font-bold text-[var(--accent-strong)]">{i + 1}</span>
-              <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-              <p className="mt-1 break-words text-xs leading-5 text-[var(--text-secondary)]">{text}</p>
-            </div>
-          ))}
+      <div className="space-y-6">
+        <div>
+          <Scribble>The flow</Scribble>
+          <div className="mt-2"><StepList steps={sentimentSteps} /></div>
         </div>
-        <div className={T.card}><CodeBlock code={sentimentCode} /></div>
-        <div className={T.card}>
-          <h3 className={T.h3}>Rules that keep it honest</h3>
-          <ul className="mt-3 space-y-2.5">
-            {sentimentRules.map((rule) => (
-              <li key={rule} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                <Check /><span className="min-w-0">{rule}</span>
-              </li>
-            ))}
-          </ul>
+        <div>
+          <Scribble>Prompt and answer</Scribble>
+          <CodeBlock code={sentimentCode} />
+        </div>
+        <div>
+          <Scribble>Rules that keep it honest</Scribble>
+          <InkList items={sentimentRules} />
         </div>
       </div>
     ),
@@ -453,18 +669,28 @@ const PAGES = [
     eyebrow: 'Algorithm 6 · Agentic AI',
     title: 'Pre-market brief agent',
     body: () => (
-      <div className="space-y-4">
-        <div className={`${T.cardAlt} overflow-hidden !p-0`}>
-          {agentSchedule.map(([time, task, detail]) => (
-            <div key={time} className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3 gap-y-0.5 border-b border-[var(--border-soft)] px-3 py-3 last:border-b-0 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-x-4 sm:px-4">
-              <time className="text-sm font-bold tabular-nums text-[var(--accent-strong)]">{time}</time>
-              <p className="text-sm font-semibold text-[var(--text-primary)]">{task}</p>
-              <span />
-              <p className="text-xs leading-5 text-[var(--text-secondary)] sm:text-sm">{detail}</p>
-            </div>
-          ))}
+      <div className="space-y-6">
+        <div>
+          <Scribble>The morning timeline</Scribble>
+          <ol className="relative ml-2 mt-3 space-y-3 border-l-2 border-dashed border-[var(--accent)]/50 pl-5">
+            {agentSchedule.map(([time, task, detail]) => (
+              <li key={time} className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[27px] top-2.5 h-3 w-3 rounded-full border-2 border-[var(--accent)] bg-[var(--surface)]"
+                />
+                <p className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold leading-8 text-[var(--text-primary)]">
+                  <span className="font-mono text-sm font-bold tabular-nums text-[var(--accent-strong)]">{time}</span>
+                  <Hl>{task}</Hl>
+                </p>
+                <p className="text-xl leading-6 text-[var(--text-secondary)]">{detail}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <Banner label="Boundary">The agent prepares; humans decide. Its tools are read-only — it never places orders.</Banner>
+        <MarginNote label="Boundary" color="#ef4444">
+          The agent prepares; humans decide. Its tools are read-only — it never places orders.
+        </MarginNote>
       </div>
     ),
   },
@@ -481,16 +707,22 @@ const RULED = {
     'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(120,130,150,0.13) 31px, rgba(120,130,150,0.13) 32px)',
 };
 
+const GRID = {
+  backgroundImage:
+    'repeating-linear-gradient(to right, transparent 0, transparent 23px, rgba(120,130,150,0.12) 23px, rgba(120,130,150,0.12) 24px), repeating-linear-gradient(to bottom, transparent 0, transparent 23px, rgba(120,130,150,0.12) 23px, rgba(120,130,150,0.12) 24px)',
+};
+
 function Paper({ index, side, jump }) {
   const page = PAGES[index];
   const single = side === 'single';
+  const paperStyle = single ? GRID : RULED;
 
   // Empty back cover when the book has an odd number of pages
   if (!page) {
     return (
       <div
         className={`relative w-full min-w-0 bg-[var(--surface)] ${side === 'left' ? 'rounded-l-xl' : 'rounded-r-xl'}`}
-        style={RULED}
+        style={paperStyle}
       />
     );
   }
@@ -518,9 +750,9 @@ function Paper({ index, side, jump }) {
         : { left: '1.65rem' };
 
   return (
-    <div className={`relative flex w-full min-w-0 flex-col overflow-hidden bg-[var(--surface)] ${corners}`}>
+    <div className={`relative flex w-full min-w-0 flex-col overflow-hidden bg-[var(--surface)] ${corners} ${single ? 'pt-7' : ''}`}>
       {/* ruled lines + red margin */}
-      <div className="pointer-events-none absolute inset-0" style={RULED} />
+      <div className="pointer-events-none absolute inset-0" style={paperStyle} />
       <div
         className="pointer-events-none absolute inset-y-0 w-px bg-[#ef4444]/35"
         style={marginStyle}
@@ -533,20 +765,24 @@ function Paper({ index, side, jump }) {
         className={`relative z-[5] border-b border-[var(--border-soft)] bg-[var(--surface)]/90 py-3 backdrop-blur-[1px] sm:py-4 ${pad}`}
       >
         <p className={T.eyebrow}>{page.eyebrow}</p>
-        <h2 className="mt-1 break-words text-lg font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-2xl">
+        <h2
+          className="mt-1 break-words text-2xl font-bold leading-tight text-[var(--text-primary)] sm:text-3xl"
+          style={{ fontFamily: HAND }}
+        >
           {page.title}
         </h2>
       </header>
 
       {/* body (grows with its content, no inner scrolling) */}
-      <div className={`relative z-[5] min-w-0 flex-1 py-4 sm:py-5 ${pad}`}>
+      <div className={`relative z-[5] min-w-0 flex-1 py-4 sm:py-5 ${pad}`} style={{ fontFamily: HAND }}>
         {page.body({ jump })}
       </div>
 
       {/* page number */}
       {index > 0 && (
         <footer
-          className={`relative z-[5] flex px-4 pb-3 pt-1 text-xs tabular-nums text-[var(--text-muted)] sm:px-6 ${
+          style={{ fontFamily: HAND }}
+          className={`relative z-[5] flex px-4 pb-3 pt-1 text-base tabular-nums text-[var(--text-muted)] sm:px-6 ${
             side === 'left' ? 'justify-start' : 'justify-end'
           }`}
         >
@@ -589,12 +825,88 @@ function Notebook() {
   const timer = useRef(null);
   const drag = useRef(null);
   const bookRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const flipBufferRef = useRef(null);
 
   const spread = Math.floor(pos / 2);
   const last = desktop ? TOTAL_SPREADS - 1 : TOTAL_PAGES - 1;
   const current = desktop ? spread : pos;
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    audioContextRef.current?.close();
+  }, []);
+
+  const prepareFlipAudio = () => {
+    if (typeof window === 'undefined') return null;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+
+    if (!audioContextRef.current) {
+      audioContextRef.current = new AudioContextClass();
+    }
+
+    return audioContextRef.current;
+  };
+
+  const playFlipSound = () => {
+    const context = prepareFlipAudio();
+    if (!context) return;
+
+    if (context.state === 'suspended') context.resume();
+
+    if (!flipBufferRef.current) {
+      const duration = 0.38;
+      const buffer = context.createBuffer(1, Math.floor(context.sampleRate * duration), context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      let previousNoise = 0;
+      let roughness = 0.8;
+      let roughnessTarget = 0.8;
+      let roughnessStep = 0;
+      let nextRoughnessChange = 0;
+      for (let i = 0; i < samples.length; i += 1) {
+        const progress = i / samples.length;
+        const firstStroke = progress > 0.015 && progress < 0.23
+          ? Math.sin(Math.PI * (progress - 0.015) / 0.215) * 0.72
+          : 0;
+        const secondStroke = progress > 0.17 && progress < 0.38
+          ? Math.sin(Math.PI * (progress - 0.17) / 0.21)
+          : 0;
+        if (i >= nextRoughnessChange) {
+          roughnessTarget = 0.45 + Math.random() * 0.55;
+          const changeLength = context.sampleRate * (0.004 + Math.random() * 0.012);
+          roughnessStep = (roughnessTarget - roughness) / changeLength;
+          nextRoughnessChange = i + changeLength;
+        }
+        roughness += roughnessStep;
+        const whiteNoise = Math.random() * 2 - 1;
+        const texturedNoise = whiteNoise * 0.82 + previousNoise * 0.18;
+        previousNoise = whiteNoise;
+        samples[i] = texturedNoise * Math.max(firstStroke, secondStroke) * roughness;
+      }
+      flipBufferRef.current = buffer;
+    }
+
+    const now = context.currentTime;
+    const source = context.createBufferSource();
+    const highPass = context.createBiquadFilter();
+    const lowPass = context.createBiquadFilter();
+    const volume = context.createGain();
+    source.buffer = flipBufferRef.current;
+    highPass.type = 'highpass';
+    highPass.frequency.setValueAtTime(420, now);
+    lowPass.type = 'lowpass';
+    lowPass.frequency.setValueAtTime(6200, now);
+    volume.gain.setValueAtTime(0.0001, now);
+    volume.gain.exponentialRampToValueAtTime(0.08, now + 0.045);
+    volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    source.connect(highPass);
+    highPass.connect(lowPass);
+    lowPass.connect(volume);
+    volume.connect(context.destination);
+    source.start(now);
+    source.stop(now + 0.39);
+  };
 
   const goTo = useCallback(
     (target) => {
@@ -602,6 +914,7 @@ function Notebook() {
       if (!desktop) {
         const to = Math.max(0, Math.min(target, TOTAL_PAGES - 1));
         if (to === pos) return;
+        playFlipSound();
         setMobDir(to > pos ? 'next' : 'prev');
         setPos(to);
         // bring the top of the page back into view after a turn
@@ -614,6 +927,7 @@ function Notebook() {
       }
       const to = Math.max(0, Math.min(target, TOTAL_SPREADS - 1));
       if (to === spread) return;
+      playFlipSound();
       setLockH(bookRef.current ? bookRef.current.offsetHeight : null);
       setFlip({ dir: to > spread ? 'next' : 'prev', from: spread, to });
       timer.current = setTimeout(() => {
@@ -646,6 +960,8 @@ function Notebook() {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     // let buttons, links and code blocks behave normally
     if (e.target.closest('button, a, pre, input, textarea')) return;
+    const context = prepareFlipAudio();
+    if (context?.state === 'suspended') context.resume();
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, fired: false };
   };
 
@@ -697,6 +1013,7 @@ function Notebook() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-6xl">
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500..700&display=swap');
         @keyframes nb-next { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
         @keyframes nb-prev { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
         @keyframes nb-in-next { from { opacity: 0; transform: translateX(16px); }  to { opacity: 1; transform: none; } }
@@ -833,9 +1150,16 @@ function Notebook() {
               <Paper index={pos} side="single" jump={jump} />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-1.5 right-5 z-40 h-10 w-3 bg-[var(--accent)] shadow-md sm:-top-2 sm:right-6 sm:h-12 sm:w-3.5"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)' }}
-              />
+                className="pointer-events-none absolute -top-2 left-4 right-4 z-40 flex justify-between px-2"
+              >
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-6 w-3 rounded-b-full border-x-2 border-b-2 border-[#c7c3b9] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+                    style={{ background: 'linear-gradient(to right, #77766f, #e6e2d8 45%, #8d8a82)' }}
+                  />
+                ))}
+              </div>
             </div>
           )}
         </div>
